@@ -5,7 +5,7 @@ services:
     restart: unless-stopped
     ports:
       - "0.0.0.0:25565:25565"
-      - "0.0.0.0:8443:25565"
+      - "0.0.0.0:8443:25565" # Optional alternate port for restrictive networks
     environment:
       EULA: "TRUE"
       TYPE: "FABRIC"
