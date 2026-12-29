@@ -125,3 +125,21 @@ func TestAvoidEndermanGaze(t *testing.T) {
 		t.Fatal("should not trigger when looking perpendicular away from enderman")
 	}
 }
+
+func TestDetectActiveBlockHazard(t *testing.T) {
+	if blk, ok := detectActiveBlockHazard("air", "air", "magma_block", false); !ok || blk != "magma_block" {
+		t.Fatalf("expected magma_block below to trigger hazard escape, got ok=%v blk=%q", ok, blk)
+	}
+	if _, ok := detectActiveBlockHazard("air", "air", "magma_block", true); ok {
+		t.Fatal("magma_block should be ignored when Fire Resistance is active")
+	}
+	if blk, ok := detectActiveBlockHazard("sweet_berry_bush", "air", "grass_block", true); !ok || blk != "sweet_berry_bush" {
+		t.Fatalf("expected sweet_berry_bush to trigger hazard escape even with Fire Resistance, got ok=%v blk=%q", ok, blk)
+	}
+	if blk, ok := detectActiveBlockHazard("powder_snow", "air", "snow_block", false); !ok || blk != "powder_snow" {
+		t.Fatalf("expected powder_snow trap to trigger hazard escape, got ok=%v blk=%q", ok, blk)
+	}
+	if _, ok := detectActiveBlockHazard("air", "air", "blackstone", false); ok {
+		t.Fatal("safe blackstone floor should not trigger hazard escape")
+	}
+}
