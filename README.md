@@ -48,25 +48,9 @@
 
 ## Architecture
 
-```text
-                        ┌───────────────────────────────┐
-                        │  OpenAI-Compatible LLM API    │
-                        │  (OpenAI / DeepSeek / ...)    │
-                        └───────────────▲───────────────┘
-                                        │
-┌───────────────────┐   MC Proto 779    │   RCON / Telemetry    ┌──────────────────────┐
-│   moo-mc (Fabric) │◄─────────────────►│◄─────────────────────►│  moo-agent (Go 1.25) │
-│   MC 26.4.1       │                   │                       │  Physics · A* · LLM  │
-└───────────────────┘                   │                       │  20Hz Reflex · Alert │
-                                        │                       └──────────▲───────────┘
-                                        │                                  │ HTTP / SSE (18081)
-                      Discord Bot ◄─────┴─────► SMTP Email Alerts          │
-                                                                ┌──────────▼───────────┐
-                                                                │ moo-dashboard (Nginx)│
-                                                                │ Three.js WebGL 3D    │
-                                                                │ Live Logs · Admin UI │
-                                                                └──────────────────────┘
-```
+<p align="center">
+  <img src="./public/architecture.svg" alt="moo-mc System Architecture" width="100%" />
+</p>
 
 | Service | Container | Memory Limit | Responsibility |
 | :--- | :--- | :---: | :--- |
