@@ -54,8 +54,14 @@ type Toolbox struct {
 	reflexEvents   []string
 	droppedMu      sync.Mutex
 	recentDropped  map[string]time.Time
-	failedBlkMu    sync.Mutex
-	failedBlocks   map[[3]int]failedBlockEntry
+	failedBlkMu        sync.Mutex
+	failedBlocks       map[[3]int]failedBlockEntry
+	chatMu             sync.Mutex
+	lastChatAt         time.Time
+	lastChatNorm       string
+	lastIncomingChatAt time.Time
+	chatNow            func() time.Time
+	chatSendFn         func(msg string) error
 }
 
 type failedBlockEntry struct {
@@ -471,7 +477,7 @@ func Definitions() []ToolDef {
 			Type: "function",
 			Function: ToolFunction{
 				Name:        "chat",
-				Description: "在 Minecraft 游戏公屏发言（仅游戏内在线玩家可见）。",
+				Description: "在 Minecraft 游戏公屏发言（仅游戏内在线玩家可见）。内置发言冷却（无其他玩家新消息时冷却更长，且禁止短时间复读），无新进展或对方未回复时请勿反复发言。",
 				Parameters: map[string]any{
 					"type": "object",
 					"properties": map[string]any{
@@ -731,14 +737,7 @@ func (tb *Toolbox) ExecuteWithOptions(ctx context.Context, name string, rawArgs 
 	case "cmd":
 		res = tb.RunAdminCmd(args)
 	case "chat":
-		msg := truncateRunes(strArg(args, "message"), 100)
-		if msg == "" {
-			res = map[string]any{"ok": false, "reason": "empty"}
-		} else if err := tb.Client.SendChat(msg); err != nil {
-			res = map[string]any{"ok": false, "error": err.Error()}
-		} else {
-			res = map[string]any{"ok": true, "said": msg}
-		}
+		res = tb.Chat(args)
 	case "im":
 		res = tb.IM(args)
 	case "wiki":
