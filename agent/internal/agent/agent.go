@@ -188,6 +188,12 @@ func (a *MooAgent) enqueuePlayerChat(sender, body string) {
 		return
 	}
 	a.Log("CHAT", fmt.Sprintf("[游戏公屏] <%s> %s", s, body))
+	a.mu.Lock()
+	tb := a.toolbox
+	a.mu.Unlock()
+	if tb != nil {
+		tb.NoteIncomingChat()
+	}
 	if a.shouldInterruptForGameChat(s, body) {
 		a.bumpChatSeq()
 	}
